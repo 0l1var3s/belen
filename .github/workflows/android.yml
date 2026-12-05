@@ -34,14 +34,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
       - name: Compilar APK
         working-directory: android
+        # Reintenta si un servidor de librerías responde «demasiadas solicitudes» (error temporal).
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for intento in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Intento $intento falló; se reintenta en 45 segundos"
+            sleep 45
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: belen-android-apk

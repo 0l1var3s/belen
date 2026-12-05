@@ -1,0 +1,31 @@
+# Configuración para publicar la versión web de Belén en Netlify.
+# Netlify la lee sola al importar este repositorio: no hace falta escribir nada en su panel.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# El service worker debe revisarse en cada visita para que lleguen las actualizaciones.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Los archivos con huella en el nombre nunca cambian: se pueden guardar un año.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

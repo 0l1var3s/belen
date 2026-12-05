@@ -84,6 +84,12 @@ Este repositorio compila las apps en GitHub Actions (pestaña **Actions**):
 - **Compilar Android** se ejecuta solo con cada cambio en `main` y deja el artefacto `belen-android-apk`: el APK para instalar en Android.
 - **Compilar iOS** se ejecuta a mano (botón *Run workflow*) y deja `belen-ios-simulador`, la app para el simulador de iPhone.
 
+### Versión web (Netlify) para iPhone y cualquier navegador
+
+El archivo `netlify.toml` deja todo configurado. En Netlify: *Add new project → Import an existing project → GitHub → belen → Deploy*. Cada cambio en `main` se publica solo.
+
+En el iPhone, abre el enlace de Netlify en **Safari → Compartir → Agregar a pantalla de inicio**: Belén se abre como una app, a pantalla completa, y funciona sin conexión después de la primera visita.
+
 ## Publicar
 
 **Google Play**

@@ -1,0 +1,45 @@
+# Compila Belén en la nube con GitHub Actions (gratis en repositorios públicos y con minutos incluidos en privados).
+# Sube este proyecto a un repositorio de GitHub y, en la pestaña «Actions», descarga:
+#   - belen-ios-simulador: app para probar en el simulador de iPhone (para instalar en un iPhone real
+#     o publicar en la App Store se necesita firmar con una cuenta de Apple Developer; ver README).
+name: Compilar iOS
+
+on:
+  # Se ejecuta a mano desde la pestaña Actions («Run workflow»).
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  ios:
+    needs: pruebas
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Compilar para el simulador de iPhone
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator && zip -r ../../../../Belen-simulador.zip App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: belen-ios-simulador
+          path: Belen-simulador.zip
